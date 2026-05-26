@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca de Conteúdos sobre TDL — Instituto La Via</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --verde: #19484E;
+      --verde-medio: #235a61;
+      --verde-claro: #e8f2f3;
+      --branco: #ffffff;
+      --cinza: #f8fafa;
+      --texto: #1a1a1a;
+      --suave: #4a5a5b;
+      --borda: #ccdfe1;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.75;
+      color: var(--texto);
+      background: var(--branco);
+    }
+
+    /* HEADER */
+    header {
+      background: var(--verde);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    header img { height: 52px; width: auto; }
+
+    /* HERO */
+    .hero {
+      background: var(--verde);
+      color: var(--branco);
+      padding: 64px 24px 56px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 18px;
+      line-height: 1.25;
+    }
+    .hero p {
+      font-size: clamp(17px, 2.5vw, 20px);
+      opacity: 0.88;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* GATE */
+    #gate {
+      background: var(--cinza);
+      border-bottom: 2px solid var(--borda);
+      padding: 56px 28px 0;
+    }
+    .gate-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .gate-inner h2 {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 700;
+      color: var(--verde);
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+    .gate-inner .gate-desc {
+      font-size: 17px;
+      color: var(--suave);
+      margin-bottom: 32px;
+      line-height: 1.65;
+    }
+    .form-field { text-align: left; margin-bottom: 18px; }
+    .form-field label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--texto);
+      margin-bottom: 7px;
+    }
+    .form-field input {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 17px;
+      border: 1.5px solid var(--borda);
+      border-radius: 9px;
+      background: var(--branco);
+      color: var(--texto);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    .form-field input:focus {
+      border-color: var(--verde);
+      box-shadow: 0 0 0 3px rgba(25,72,78,0.1);
+    }
+    .form-field input::placeholder { color: #a0b0b1; }
+    #btn-acesso {
+      width: 100%;
+      background: var(--verde);
+      color: var(--branco);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 17px 28px;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+    #btn-acesso:hover { background: var(--verde-medio); }
+    #btn-acesso:disabled { opacity: 0.65; cursor: default; }
+    #form-erro {
+      font-size: 14px;
+      color: #c0392b;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    /* Preview borrado abaixo do form */
+    .gate-preview {
+      position: relative;
+      margin-top: 40px;
+      max-height: 200px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .gate-preview-inner {
+      filter: blur(6px);
+      padding: 0 0 20px;
+    }
+    .gate-preview-inner .fake-badge {
+      display: inline-block;
+      width: 120px; height: 22px;
+      background: var(--verde-claro);
+      border-radius: 100px;
+      margin-bottom: 18px;
+    }
+    .gate-preview-inner .fake-h2 {
+      height: 28px; background: rgba(25,72,78,0.18);
+      border-radius: 6px; width: 85%; margin-bottom: 12px;
+    }
+    .gate-preview-inner .fake-p {
+      height: 16px; background: rgba(25,72,78,0.08);
+      border-radius: 5px; margin-bottom: 9px;
+    }
+    .gate-preview-inner .fake-btn {
+      height: 48px; width: 190px;
+      background: rgba(25,72,78,0.22);
+      border-radius: 9px; margin-top: 16px;
+    }
+    .gate-fade {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 120px;
+      background: linear-gradient(to bottom, transparent, var(--cinza));
+    }
+
+    /* CONTEÚDO */
+    #conteudo {
+      transition: filter 0.55s ease;
+    }
+    #conteudo.bloqueado {
+      filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+    .secao {
+      padding: 60px 0;
+      border-bottom: 1px solid var(--borda);
+    }
+    .secao:last-of-type { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      background: var(--verde-claro);
+      color: var(--verde);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 18px;
+    }
+    .secao h2 {
+      font-size: clamp(21px, 3.5vw, 28px);
+      font-weight: 700;
+      color: var(--verde);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+    .ministrante {
+      font-size: 16px;
+      color: var(--suave);
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .secao p {
+      color: var(--suave);
+      margin-bottom: 24px;
+      font-size: 17px;
+      max-width: 700px;
+    }
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 6px 28px rgba(25,72,78,0.18);
+      margin-top: 24px;
+    }
+    .video-wrap iframe {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%; border: 0;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--verde);
+      color: var(--branco);
+      font-size: 17px;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 9px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-link:hover { background: var(--verde-medio); }
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    @media (max-width: 580px) { .card-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--cinza);
+      border: 1.5px solid var(--borda);
+      border-radius: 12px;
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h3 { font-size: 17px; font-weight: 700; color: var(--texto); line-height: 1.4; }
+    .card .fonte { font-size: 14px; color: var(--suave); font-style: italic; }
+    .transicao {
+      background: var(--verde-claro);
+      border-left: 5px solid var(--verde);
+      border-radius: 0 12px 12px 0;
+      padding: 32px 36px;
+      margin: 60px 0 0;
+    }
+    .transicao p { font-size: 19px; color: var(--verde); font-weight: 500; line-height: 1.65; margin: 0; }
+
+    /* CTA */
+    .cta-section {
+      background: var(--verde);
+      color: var(--branco);
+      padding: 72px 24px 80px;
+      text-align: center;
+    }
+    .cta-section h2 {
+      font-size: clamp(22px, 4vw, 34px);
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.3;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cta-turma { font-size: 18px; opacity: 0.8; margin-bottom: 44px; }
+    .lote-banner {
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.28);
+      border-radius: 14px;
+      padding: 22px 28px 18px;
+      max-width: 520px;
+      margin: 0 auto 48px;
+    }
+    .lote-titulo { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; opacity: 0.72; margin-bottom: 14px; }
+    .countdown { display: flex; justify-content: center; align-items: flex-start; gap: 10px; }
+    .count-unit { text-align: center; }
+    .count-num { font-size: 44px; font-weight: 800; line-height: 1; display: block; font-variant-numeric: tabular-nums; }
+    .count-label { font-size: 12px; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-top: 4px; }
+    .count-sep { font-size: 38px; font-weight: 200; opacity: 0.5; padding-top: 3px; line-height: 1; }
+    @media (max-width: 420px) { .count-num { font-size: 32px; } .count-sep { font-size: 28px; } }
+    .highlights { display: flex; flex-direction: column; gap: 13px; max-width: 500px; margin: 0 auto 44px; text-align: left; }
+    .highlight-item { display: flex; align-items: flex-start; gap: 13px; font-size: 17px; opacity: 0.93; line-height: 1.55; }
+    .highlight-item svg { flex-shrink: 0; margin-top: 3px; }
+    .preco-box { max-width: 400px; margin: 0 auto 44px; background: rgba(255,255,255,0.1); border-radius: 14px; padding: 26px 32px; }
+    .preco-de { font-size: 17px; opacity: 0.6; text-decoration: line-through; margin-bottom: 4px; }
+    .preco-por { font-size: 36px; font-weight: 800; margin-bottom: 6px; line-height: 1.1; }
+    .preco-desc { font-size: 15px; opacity: 0.72; }
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #25D366;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 700;
+      padding: 20px 40px;
+      border-radius: 12px;
+      text-decoration: none;
+      margin-bottom: 24px;
+      transition: opacity 0.2s;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+      line-height: 1.2;
+    }
+    .btn-cta:hover { opacity: 0.88; }
+    .cta-nota { font-size: 15px; opacity: 0.68; max-width: 420px; margin: 0 auto; line-height: 1.55; }
+
+    /* POPUP */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .popup-overlay.visivel { opacity: 1; }
+    .popup-box {
+      background: var(--branco);
+      border-radius: 16px;
+      max-width: 500px;
+      width: 100%;
+      padding: 40px 36px 36px;
+      position: relative;
+      transform: translateY(24px);
+      transition: transform 0.35s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .popup-overlay.visivel .popup-box { transform: translateY(0); }
+    .popup-fechar {
+      position: absolute;
+      top: 12px; right: 14px;
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: var(--suave);
+      padding: 4px 8px;
+      line-height: 1;
+    }
+    .popup-fechar:hover { color: var(--texto); }
+    .popup-badge {
+      display: inline-block;
+      background: var(--verde-claro);
+      color: var(--verde);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-bottom: 16px;
+    }
+    .popup-box h3 {
+      font-size: clamp(18px, 3vw, 23px);
+      font-weight: 700;
+      color: var(--verde);
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .popup-sub { font-size: 15px; color: var(--suave); margin-bottom: 20px; line-height: 1.55; }
+    .popup-preco {
+      background: var(--cinza);
+      border: 1.5px solid var(--borda);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .popup-preco .de { font-size: 15px; color: var(--suave); text-decoration: line-through; margin-bottom: 2px; }
+    .popup-preco .por { font-size: 26px; font-weight: 800; color: var(--verde); margin-bottom: 2px; }
+    .popup-preco .validade { font-size: 13px; color: var(--suave); }
+    .popup-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #25D366;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 17px 28px;
+      border-radius: 10px;
+      text-decoration: none;
+      width: 100%;
+      transition: opacity 0.2s;
+      margin-bottom: 12px;
+    }
+    .popup-btn:hover { opacity: 0.88; }
+    .popup-nota { font-size: 13px; color: var(--suave); text-align: center; line-height: 1.5; }
+
+    /* FOOTER */
+    footer {
+      background: #0f2e31;
+      color: rgba(255,255,255,0.55);
+      text-align: center;
+      padding: 36px 24px;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    footer a { color: rgba(255,255,255,0.75); }
+
+    @media (max-width: 480px) {
+      .secao { padding: 44px 0; }
+      .transicao { padding: 24px 22px; }
+      .transicao p { font-size: 17px; }
+      .popup-box { padding: 36px 24px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="https://institutolavia.com.br/wp-content/uploads/2023/08/logotipo-instituto-lavia.webp" alt="Instituto La Via">
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <h1>Biblioteca de Conteúdos sobre TDL</h1>
+    <p>Material selecionado pelo Instituto La Via para aprofundamento em Transtorno do Desenvolvimento da Linguagem.</p>
+  </div>
+</div>
+
+<!-- ═══ GATE: formulário de captura ═══ -->
+<div id="gate">
+  <div class="gate-inner">
+    <h2>Acesse a Biblioteca Completa</h2>
+    <p class="gate-desc">
+      Insira seu e-mail e WhatsApp para liberar o acesso a todos os materiais —
+      aulas, artigos científicos, lives e publicações de referência internacional.
+    </p>
+
+    <!--
+    ══════════════════════════════════════════════════════
+    INTEGRAÇÃO LEADLOVERS
+    ══════════════════════════════════════════════════════
+    OPÇÃO A — Embed do LeadLovers (recomendado):
+      1. No LeadLovers, gere o código embed da sua máquina/formulário
+      2. Substitua o <form id="lead-form">…</form> pelo código embed
+      3. Configure o redirect pós-captura para:
+         [URL-desta-pagina]?desbloqueado=1
+      4. O script abaixo detecta o parâmetro e desbloqueia automaticamente
+
+    OPÇÃO B — POST nativo para endpoint do LeadLovers:
+      1. Localize o endpoint da sua API no painel LeadLovers
+      2. Descomente e ajuste o fetch() no script abaixo
+    ══════════════════════════════════════════════════════
+    -->
+    <form id="lead-form" novalidate>
+      <div class="form-field">
+        <label for="campo-email">E-mail</label>
+        <input type="email" id="campo-email" name="email"
+               placeholder="seuemail@exemplo.com"
+               required autocomplete="email" inputmode="email">
+      </div>
+      <div class="form-field">
+        <label for="campo-whatsapp">WhatsApp</label>
+        <input type="tel" id="campo-whatsapp" name="whatsapp"
+               placeholder="(11) 91234-5678"
+               required autocomplete="tel" inputmode="numeric">
+      </div>
+      <button type="submit" id="btn-acesso">Acessar os conteúdos</button>
+      <p id="form-erro" role="alert" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <!-- Preview borrado — incentivo visual -->
+  <div class="gate-preview" aria-hidden="true">
+    <div class="gate-preview-inner">
+      <div class="fake-badge"></div>
+      <div class="fake-h2"></div>
+      <div class="fake-p" style="width:92%"></div>
+      <div class="fake-p" style="width:78%"></div>
+      <div class="fake-p" style="width:85%"></div>
+      <div class="fake-btn"></div>
+    </div>
+    <div class="gate-fade"></div>
+  </div>
+</div>
+
+<!-- ═══ CONTEÚDO (todos os 7 itens — borrado até desbloqueio) ═══ -->
+<div id="conteudo" class="bloqueado" aria-hidden="true">
+<div class="container">
+
+  <!-- 1 · AULA GRATUITA -->
+  <div class="secao">
+    <span class="badge">Aula gratuita</span>
+    <h2>A importância da avaliação de linguagem para diferenciação entre TDL e TEA</h2>
+    <p class="ministrante">Ministrante: Dra. Ecila Paula Mesquita</p>
+    <p>Nesta mini-aula, a Dra. Ecila Paula Mesquita discute os critérios clínicos que distinguem o Transtorno do Desenvolvimento da Linguagem do Transtorno do Espectro Autista, com foco no processo de avaliação fonoaudiológica.</p>
+    <div class="video-wrap">
+      <iframe src="https://player.vimeo.com/video/1057603240?title=0&byline=0&portrait=0&color=19484E"
+              allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
+              title="Aula gratuita: Diferenciação entre TDL e TEA"></iframe>
+    </div>
+  </div>
+
+  <!-- 2 · ARTIGO SCIELO -->
+  <div class="secao">
+    <span class="badge">Artigo científico</span>
+    <h2>Por que devemos falar sobre Transtorno do Desenvolvimento da Linguagem?</h2>
+    <p>Artigo publicado na Revista de Atualização Científica (SciELO) com argumentos clínicos e epidemiológicos para ampliar o debate sobre o TDL no contexto da saúde pública e da prática fonoaudiológica no Brasil.</p>
+    <a href="https://www.scielo.br/j/acr/a/VXX67QGcWJSbDPRfF6q9fWn/?lang=pt"
+       target="_blank" rel="noopener" class="btn-link">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      Acessar artigo (SciELO)
+    </a>
+  </div>
+
+  <!-- 3 · POST INSTAGRAM -->
+  <div class="secao">
+    <span class="badge">Publicação</span>
+    <h2>Como o TDL afeta o cotidiano</h2>
+    <p>Publicação do Instituto La Via sobre os impactos práticos do Transtorno do Desenvolvimento da Linguagem na rotina de crianças, famílias e profissionais da saúde e da educação.</p>
+    <a href="https://www.instagram.com/p/DG5XxuNxJ_x/?img_index=1"
+       target="_blank" rel="noopener" class="btn-link">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      Ver publicação
+    </a>
+  </div>
+
+  <!-- 4 · ARTIGO GOOGLE DRIVE -->
+  <div class="secao">
+    <span class="badge">Artigo científico</span>
+    <h2>Perfil linguístico de crianças com alteração específica de linguagem</h2>
+    <p>Estudo sobre as características linguísticas de crianças com diagnóstico de alteração específica de linguagem, com implicações para a identificação das marcas clínicas do TDL e o planejamento terapêutico.</p>
+    <a href="https://drive.google.com/file/d/1YYzk90a83ubJI2A_7jH2JJekAQJW_mxt/view?usp=sharing"
+       target="_blank" rel="noopener" class="btn-link">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      Acessar artigo
+    </a>
+  </div>
+
+  <!-- 5 · LIVE: DIAGNÓSTICO E ADAPTAÇÕES -->
+  <div class="secao">
+    <span class="badge">Gravação de live</span>
+    <h2>A Importância do Diagnóstico do TDL e as Adaptações Curriculares</h2>
+    <p class="ministrante">Ministrante: Fga. Thaís Braga</p>
+    <p>Discussão sobre o papel do diagnóstico fonoaudiológico do TDL e as adaptações curriculares necessárias para a inclusão escolar, com orientações práticas para a interface com profissionais da educação.</p>
+    <a href="https://www.instagram.com/p/DHE-TD_yOZ0/"
+       target="_blank" rel="noopener" class="btn-link">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      Assistir à gravação
+    </a>
+  </div>
+
+  <!-- 6 · LIVE: DIAGNÓSTICO TARDIO -->
+  <div class="secao">
+    <span class="badge">Gravação de live</span>
+    <h2>Diagnóstico Tardio do TDL: Identificando os sinais além da segunda infância</h2>
+    <p>Live sobre os desafios de identificar o TDL em crianças mais velhas, adolescentes e adultos — quando as manifestações se afastam do padrão clássico da primeira infância e o diagnóstico tardio amplifica os impactos na escolaridade e na vida social.</p>
+    <a href="https://www.instagram.com/reel/DHZlFWwSKlm/"
+       target="_blank" rel="noopener" class="btn-link">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      Assistir à gravação
+    </a>
+  </div>
+
+  <!-- 7 · ARTIGOS CATALISE -->
+  <div class="secao">
+    <span class="badge">Consenso internacional</span>
+    <h2>Projeto CATALISE — Publicações de referência</h2>
+    <p>O projeto CATALISE reuniu pesquisadores e clínicos de referência internacional para estabelecer consenso sobre a terminologia e os critérios diagnósticos do TDL. Leitura fundamental para qualquer profissional que atua na área.</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>CATALISE — Publicação 2016</h3>
+        <p class="fonte">PLOS ONE</p>
+        <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0158753"
+           target="_blank" rel="noopener" class="btn-link">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>Acessar
+        </a>
+      </div>
+      <div class="card">
+        <h3>CATALISE — Publicação 2017</h3>
+        <p class="fonte">Journal of Child Psychology and Psychiatry</p>
+        <a href="https://acamh.onlinelibrary.wiley.com/doi/10.1111/jcpp.12721"
+           target="_blank" rel="noopener" class="btn-link">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>Acessar
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSIÇÃO -->
+  <div class="transicao">
+    <p>
+      Você explorou o que há de mais atual na literatura sobre TDL — da neurobiologia
+      ao diagnóstico tardio, passando pelo consenso internacional CATALISE.<br><br>
+      O próximo passo é a formação clínica estruturada, com fundamentação teórica e
+      aplicação prática, para atuar nessa área com segurança e rigor científico.
+    </p>
+  </div>
+
+</div><!-- /container -->
+
+<!-- CTA — última dobra -->
+<div class="cta-section" id="cta">
+  <div class="container">
+    <h2>Aprimoramento em Transtorno do Desenvolvimento da Linguagem</h2>
+    <p class="cta-turma">Turma 2 &nbsp;·&nbsp; Início: 19 de junho de 2026</p>
+
+    <div class="lote-banner" role="timer" aria-label="Contagem regressiva para o encerramento do Lote 1">
+      <p class="lote-titulo">Lote 1 — encerra em</p>
+      <div class="countdown">
+        <div class="count-unit">
+          <span class="count-num" id="cd-dias">--</span>
+          <span class="count-label">dias</span>
+        </div>
+        <span class="count-sep" aria-hidden="true">:</span>
+        <div class="count-unit">
+          <span class="count-num" id="cd-horas">--</span>
+          <span class="count-label">horas</span>
+        </div>
+        <span class="count-sep" aria-hidden="true">:</span>
+        <div class="count-unit">
+          <span class="count-num" id="cd-min">--</span>
+          <span class="count-label">min</span>
+        </div>
+        <span class="count-sep" aria-hidden="true">:</span>
+        <div class="count-unit">
+          <span class="count-num" id="cd-seg">--</span>
+          <span class="count-label">seg</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlights" role="list">
+      <div class="highlight-item" role="listitem">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        15 módulos · 120 horas de formação ao vivo
+      </div>
+      <div class="highlight-item" role="listitem">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Corpo docente de referência nacional — 10 ministrantes
+      </div>
+      <div class="highlight-item" role="listitem">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Da neurobiologia à intervenção, do diagnóstico à alta
+      </div>
+      <div class="highlight-item" role="listitem">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Online ao vivo pelo Zoom — aulas gravadas para revisão posterior
+      </div>
+      <div class="highlight-item" role="listitem">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Aula bônus exclusiva incluída para inscrições no Lote 1
+      </div>
+      <div class="highlight-item" role="listitem">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        Certificado de 120 horas
+      </div>
+    </div>
+
+    <div class="preco-box">
+      <p class="preco-de">16x R$ 459,00</p>
+      <p class="preco-por">16x R$ 309,00</p>
+      <p class="preco-desc">30% de desconto — válido até 31/05/2026</p>
+    </div>
+
+    <a href="https://wa.me/554396942185?text=Ol%C3%A1!%20Gostaria%20de%20garantir%20minha%20vaga%20no%20Aprimoramento%20em%20TDL%20%E2%80%94%20Turma%202%2C%20Lote%201."
+       target="_blank" rel="noopener" class="btn-cta">
+      <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      Garantir minha vaga no Lote 1
+    </a>
+    <p class="cta-nota">Grupos de 3 ou mais, alunos e ex-alunos La Via — entre em contato para condições especiais.</p>
+  </div>
+</div>
+
+</div><!-- /conteudo -->
+
+<!-- RODAPÉ -->
+<footer>
+  <p>
+    <strong style="color:rgba(255,255,255,0.82)">Instituto La Via</strong><br>
+    © 2026 — Todos os direitos reservados.<br>
+    Dúvidas? Fale conosco pelo
+    <a href="https://wa.me/554396942185" target="_blank" rel="noopener">WhatsApp</a>.
+  </p>
+</footer>
+
+<!-- ═══ POPUP DO CURSO ═══ -->
+<div id="popup" class="popup-overlay" role="dialog" aria-modal="true"
+     aria-label="Aprimoramento em TDL — Turma 2" style="display:none">
+  <div class="popup-box">
+    <button class="popup-fechar" id="popup-fechar" aria-label="Fechar">×</button>
+    <span class="popup-badge">Lote 1 — até 31/05</span>
+    <h3>Aprimoramento em Transtorno do Desenvolvimento da Linguagem — Turma 2</h3>
+    <p class="popup-sub">
+      15 módulos · 120 horas ao vivo · 10 ministrantes<br>
+      Início: 19 de junho de 2026
+    </p>
+    <div class="popup-preco">
+      <p class="de">16x R$ 459,00</p>
+      <p class="por">16x R$ 309,00</p>
+      <p class="validade">30% de desconto — até 31/05/2026</p>
+    </div>
+    <a href="https://wa.me/554396942185?text=Ol%C3%A1!%20Gostaria%20de%20garantir%20minha%20vaga%20no%20Aprimoramento%20em%20TDL%20%E2%80%94%20Turma%202%2C%20Lote%201."
+       target="_blank" rel="noopener" class="popup-btn">
+      <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      Garantir minha vaga no Lote 1
+    </a>
+    <p class="popup-nota">Grupos de 3 ou mais, alunos e ex-alunos La Via — condições especiais disponíveis.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CHAVE_ACESSO = 'lavia_tdl_acesso';
+  var CHAVE_POPUP  = 'lavia_tdl_popup';
+
+  var gate     = document.getElementById('gate');
+  var conteudo = document.getElementById('conteudo');
+  var popup    = document.getElementById('popup');
+  var popupExibido      = false;
+  var scrollAtivo       = false;
+
+  /* ── Desbloquear conteúdo ── */
+  function desbloquear() {
+    if (gate) {
+      gate.style.transition = 'opacity 0.4s ease';
+      gate.style.opacity = '0';
+      setTimeout(function () { gate.style.display = 'none'; }, 420);
+    }
+    if (conteudo) {
+      conteudo.classList.remove('bloqueado');
+      conteudo.removeAttribute('aria-hidden');
+    }
+    try { localStorage.setItem(CHAVE_ACESSO, '1'); } catch (e) {}
+    if (!scrollAtivo) {
+      window.addEventListener('scroll', checarScroll, { passive: true });
+      scrollAtivo = true;
+    }
+  }
+
+  /* ── Detectar parâmetro do LeadLovers (?desbloqueado=1) ── */
+  try {
+    if (new URLSearchParams(window.location.search).get('desbloqueado') === '1') {
+      desbloquear();
+      history.replaceState(null, '', window.location.pathname);
+    }
+  } catch (e) {}
+
+  /* ── Detectar visita recorrente ── */
+  try {
+    if (localStorage.getItem(CHAVE_ACESSO) === '1') desbloquear();
+  } catch (e) {}
+
+  /* ── Formulário (placeholder — substituir pelo embed do LeadLovers) ── */
+  var form = document.getElementById('lead-form');
+  if (form) {
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var erro   = document.getElementById('form-erro');
+      var email  = document.getElementById('campo-email');
+      var whats  = document.getElementById('campo-whatsapp');
+      var btn    = document.getElementById('btn-acesso');
+
+      var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((email.value || '').trim());
+      var whatsOk = (whats.value || '').replace(/\D/g, '').length >= 10;
+
+      if (!emailOk) { erro.textContent = 'Insira um e-mail válido.'; email.focus(); return; }
+      if (!whatsOk) { erro.textContent = 'Insira o WhatsApp com DDD (mín. 10 dígitos).'; whats.focus(); return; }
+
+      erro.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Liberando acesso…';
+
+      /*
+       * ════════════════════════════════════════════════════════════
+       * ONDE ENCONTRAR SUA API KEY DO RD STATION:
+       * RD Station → Menu lateral → Configurações (ícone de engrenagem)
+       *   → Integrações → API do RD Station Marketing → copiar "Token de API"
+       *
+       * ATENÇÃO: a chave fica visível no código-fonte da página.
+       * Ela só permite CRIAR conversões (não lê dados) — risco baixo,
+       * mas não a use para outras integrações sensíveis.
+       * ════════════════════════════════════════════════════════════
+       */
+      var RD_API_KEY = 'SUA_API_KEY_AQUI'; // ← substitua aqui
+
+      fetch('https://api.rd.services/platform/conversions?api_key=' + RD_API_KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event_type: 'CONVERSION',
+          event_family: 'CDP',
+          payload: {
+            conversion_identifier: 'biblioteca-tdl',
+            email: email.value.trim(),
+            mobile_phone: whats.value.replace(/\D/g, ''),
+            tags: ['biblioteca-tdl', 'lote-1-tdl']
+          }
+        })
+      })
+      .catch(function () { /* falha silenciosa — não bloqueia o lead */ })
+      .finally(function () { desbloquear(); });
+    });
+  }
+
+  /* ── Popup: acionar ao rolar 50% da página ── */
+  function checarScroll() {
+    if (popupExibido) { window.removeEventListener('scroll', checarScroll); return; }
+    try { if (sessionStorage.getItem(CHAVE_POPUP) === '1') { popupExibido = true; return; } } catch (e) {}
+
+    var scrollY = window.scrollY || window.pageYOffset;
+    var total   = document.documentElement.scrollHeight - window.innerHeight;
+    if (total > 0 && scrollY / total >= 0.50) mostrarPopup();
+  }
+
+  function mostrarPopup() {
+    if (popupExibido || !popup) return;
+    popupExibido = true;
+    try { sessionStorage.setItem(CHAVE_POPUP, '1'); } catch (e) {}
+    popup.style.display = 'flex';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { popup.classList.add('visivel'); });
+    });
+    document.body.style.overflow = 'hidden';
+  }
+
+  function fecharPopup() {
+    if (!popup) return;
+    popup.classList.remove('visivel');
+    setTimeout(function () { popup.style.display = 'none'; document.body.style.overflow = ''; }, 360);
+  }
+
+  var btnFechar = document.getElementById('popup-fechar');
+  if (btnFechar) btnFechar.addEventListener('click', fecharPopup);
+  if (popup) popup.addEventListener('click', function (e) { if (e.target === popup) fecharPopup(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && popup && popup.classList.contains('visivel')) fecharPopup();
+  });
+
+  /* ── Countdown até 31/05/2026 23:59:59 BRT ── */
+  var prazo = new Date('2026-05-31T23:59:59-03:00');
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    var d = prazo - new Date();
+    if (d < 0) d = 0;
+    var el;
+    el = document.getElementById('cd-dias');  if (el) el.textContent = pad(Math.floor(d / 86400000));
+    el = document.getElementById('cd-horas'); if (el) el.textContent = pad(Math.floor((d % 86400000) / 3600000));
+    el = document.getElementById('cd-min');   if (el) el.textContent = pad(Math.floor((d % 3600000) / 60000));
+    el = document.getElementById('cd-seg');   if (el) el.textContent = pad(Math.floor((d % 60000) / 1000));
+  }
+  tick();
+  setInterval(tick, 1000);
+
+})();
+</script>
+</body>
+</html>
